@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<title>Radar Manaus–Recife 2027</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: painel de embarque — faixa do trecho no topo, número grande do menor preço, histórico e atalhos de busca abaixo */
+:root{
+  --bg:#f3f6f8; --surface:#ffffff; --ink:#0f2230; --muted:#5b6f7d; --line:#d8e1e7;
+  --accent:#0b6e8a; --accent-soft:#e1f0f4; --sun:#e08a1e; --good:#1d8a4f; --good-soft:#e2f4ea; --bad:#b23a3a; --bad-soft:#f8e6e6;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Inter",ui-sans-serif,system-ui,-apple-system,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0c1820; --surface:#13232d; --ink:#e6eff4; --muted:#93a8b5; --line:#24394a;
+  --accent:#4cb8d6; --accent-soft:#163543; --sun:#f0a443; --good:#4cc283; --good-soft:#143326; --bad:#e57373; --bad-soft:#3a1d1d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c1820; --surface:#13232d; --ink:#e6eff4; --muted:#93a8b5; --line:#24394a;
+  --accent:#4cb8d6; --accent-soft:#163543; --sun:#f0a443; --good:#4cc283; --good-soft:#143326; --bad:#e57373; --bad-soft:#3a1d1d; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+[hidden]{display:none!important}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px;display:grid;gap:28px}
+h1,h2{font-family:var(--display);text-wrap:balance;margin:0}
+h2{font-size:1.2rem;font-weight:700}
+.eyebrow{font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+a{color:var(--accent)}
+/* trecho */
+.route{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center}
+.iata{font-family:var(--display);font-weight:700;font-size:clamp(2.4rem,7vw,3.6rem);line-height:1}
+.city{color:var(--muted);font-size:.9rem}
+.path{position:relative;height:2px;background:repeating-linear-gradient(90deg,var(--line) 0 8px,transparent 8px 14px)}
+.path svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:28px;height:28px;fill:var(--accent)}
+.right{text-align:right}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 12px;font-size:.85rem}
+/* destaque */
+.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:20px}
+@media (max-width:760px){.hero{grid-template-columns:1fr}.route{grid-template-columns:1fr auto}.route .path{display:none}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;min-width:0}
+.big{font-family:var(--display);font-weight:700;font-size:clamp(2.6rem,8vw,4rem);line-height:1;margin:8px 0 6px;font-variant-numeric:tabular-nums}
+.sub{color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:.82rem;font-weight:600;border-radius:999px;padding:3px 10px}
+.pill.good{background:var(--good-soft);color:var(--good)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.flat{background:var(--accent-soft);color:var(--accent)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;margin-top:18px}
+.stat .v{font-family:var(--mono);font-size:1.05rem}
+.target{display:grid;gap:10px}
+.target .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.target input{font:inherit;font-family:var(--mono);width:9rem;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:9px 14px;background:var(--accent);color:var(--surface);cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+.meter{height:10px;border-radius:999px;background:var(--accent-soft);overflow:hidden}
+.meter span{display:block;height:100%;background:var(--accent)}
+.note{font-size:.85rem;color:var(--muted)}
+/* gráfico */
+.chart{width:100%;height:220px;display:block}
+.chart text{fill:var(--muted);font-family:var(--mono);font-size:11px}
+/* tabela */
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:560px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600}
+td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.best td{background:var(--good-soft)}
+/* links */
+.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.lk{display:grid;gap:2px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);text-decoration:none;color:var(--ink)}
+.lk:hover{border-color:var(--accent)}
+.lk b{font-family:var(--display);font-size:1.02rem}
+.lk span{color:var(--muted);font-size:.84rem}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.tip{padding:16px;border-left:3px solid var(--sun);background:var(--surface);border-radius:0 10px 10px 0}
+.tip b{display:block;margin-bottom:4px}
+.empty{color:var(--muted);padding:20px 0}
+.voltas{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media (max-width:860px){.voltas{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:420px){.voltas{grid-template-columns:1fr}}
+.vc{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:6px;align-content:start;min-width:0}
+.vc.win{border-color:var(--good);box-shadow:0 0 0 1px var(--good) inset}
+.vc .d{font-family:var(--display);font-weight:700;font-size:1.25rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.vc .p{font-family:var(--mono);font-size:1.35rem;font-variant-numeric:tabular-nums}
+.vc .row2{display:flex;justify-content:space-between;gap:8px;font-size:.84rem;color:var(--muted)}
+.vc .row2 b{font-family:var(--mono);color:var(--ink);font-weight:500}
+.buy{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.buy a{font-size:.82rem;font-weight:600;text-decoration:none;border-radius:8px;padding:7px 10px;border:1px solid var(--line);color:var(--ink);background:var(--bg)}
+.buy a.main{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.buy a:hover{border-color:var(--accent)}
+.heroBuy{margin-top:14px}
+.heroBuy a{font-size:.95rem;padding:10px 16px}
+.idaGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:14px 0 16px}
+@media (max-width:640px){.idaGrid{grid-template-columns:1fr}}
+.ida .p{font-size:1.5rem;font-variant-numeric:tabular-nums}
+.range{position:relative;height:12px;border-radius:999px;background:var(--accent-soft)}
+.range .band{position:absolute;top:0;bottom:0;left:22.7%;width:50%;background:var(--line);border-radius:999px}
+.range .mark{position:absolute;top:50%;width:16px;height:16px;border-radius:50%;background:var(--accent);border:3px solid var(--surface);transform:translate(-50%,-50%);left:0;display:none}
+.rangeLbl{display:flex;justify-content:space-between;gap:8px;font-size:.75rem;color:var(--muted);margin-top:6px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.8rem;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+@media (prefers-reduced-motion:no-preference){.meter span{transition:width .6s ease}}
+</style>
+</head>
+<body>
+
+<main class="wrap">
+  <header>
+    <div class="route">
+      <div><div class="iata">MAO</div><div class="city">Manaus</div></div>
+      <div class="path" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" transform="rotate(90 12 12)"/></svg></div>
+      <div class="right"><div class="iata">REC</div><div class="city">Recife</div></div>
+    </div>
+    <div class="chips">
+      <span class="chip">Ida <b class="mono">sáb 28/08/2027</b></span>
+      <span class="chip">Volta <b class="mono">08, 09, 10 ou 11/09/2027</b></span>
+      <span class="chip">2 adultos + 1 criança</span>
+      <span class="chip">Econômica · qualquer horário</span>
+      <span class="chip" id="countdown"></span>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="panel">
+      <div class="eyebrow">Menor total da família · só voo direto</div>
+      <div class="big" id="cur">—</div>
+      <div class="sub" id="curInfo">Carregando o histórico…</div>
+      <div style="margin-top:10px" id="trend"></div>
+      <div class="buy heroBuy" id="heroBuy"></div>
+      <div class="stats">
+        <div class="stat"><div class="eyebrow">Menor já visto</div><div class="v" id="min">—</div></div>
+        <div class="stat"><div class="eyebrow">Maior já visto</div><div class="v" id="max">—</div></div>
+        <div class="stat"><div class="eyebrow">Por pessoa (aprox.)</div><div class="v" id="pp">—</div></div>
+        <div class="stat"><div class="eyebrow">Checagens</div><div class="v" id="cnt">—</div></div>
+      </div>
+    </div>
+    <div class="panel target">
+      <div class="eyebrow">Preço-alvo do alerta</div>
+      <div class="big mono" style="font-size:2.2rem" id="alvoV">—</div>
+      <div class="meter" aria-hidden="true"><span id="meter" style="width:0"></span></div>
+      <div class="note" id="alvoNote">Quando o total da família ficar igual ou abaixo do alvo, ou bater um novo recorde de baixa, você recebe alerta no celular.</div>
+      <form class="row" id="alvoForm" hidden>
+        <label for="alvoIn" class="note">Novo alvo (R$)</label>
+        <input id="alvoIn" type="number" min="500" step="50" inputmode="numeric">
+        <button type="submit">Salvar alvo</button>
+      </form>
+      <div class="note" id="alvoMsg" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="panel prev">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap">
+      <h2>Previsão de preço</h2>
+      <span id="prevPill"></span>
+    </div>
+    <div class="idaGrid">
+      <div><div class="eyebrow">Tendência (últimos 14 dias)</div><div class="p mono" id="prevSlope">—</div><div class="note" id="prevSlopeInfo">Calculada com a melhor volta de cada checagem</div></div>
+      <div><div class="eyebrow">Se continuar assim, em 7 dias</div><div class="p mono" id="prev7">—</div><div class="note" id="prev7Info">Estimativa, não garantia</div></div>
+      <div><div class="eyebrow">Prazo bom para comprar</div><div class="p mono" id="prazo">até 10/04/2027</div><div class="note" id="prazoInfo">21 semanas antes da viagem</div></div>
+    </div>
+    <p class="note" id="prevTxt" style="margin:0">A previsão aparece depois de alguns dias de checagens.</p>
+  </section>
+
+  <section class="panel ida">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap">
+      <h2>Só a ida · sáb 28/08</h2>
+      <span id="idaPill"></span>
+    </div>
+    <div class="idaGrid">
+      <div><div class="eyebrow">Voo direto, por adulto</div><div class="p mono" id="idaDir">—</div><div class="note" id="idaDirInfo">Azul, 02:35 → 07:30</div></div>
+      <div><div class="eyebrow">Família, só ida (aprox.)</div><div class="p mono" id="idaFam">—</div><div class="note">3 × o preço por adulto</div></div>
+      <div><div class="eyebrow">Média das checagens</div><div class="p mono" id="idaMin">—</div><div class="note" id="idaMinInfo">Aguardando checagem</div></div>
+    </div>
+    <div class="range" aria-hidden="true"><div class="band"></div><span class="mark" id="idaMark"></span></div>
+    <div class="rangeLbl mono"><span>R$ 500</span><span>faixa normal R$ 750 a R$ 1.300</span><span>R$ 1.600</span></div>
+    <p class="note" style="margin:8px 0 0">Você recebe alerta quando a ida direta fica abaixo do normal: menos de R$ 720 por adulto, o Google Voos marcar o preço como "baixo" ou cair 15% abaixo da média das últimas checagens.</p>
+    <div class="buy" style="margin-top:10px">
+      <a class="main" target="_blank" rel="noopener" href="https://www.google.com/travel/flights?q=One%20way%20nonstop%20flights%20to%20REC%20from%20MAO%20on%202027-08-28&hl=pt-BR&curr=BRL">Ver a ida direta no Google Voos</a>
+    </div>
+  </section>
+
+  <section>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+      <h2>Qual dia voltar?</h2>
+      <span class="note">Ida fixa em 28/08. Preço da última checagem de cada volta, total da família.</span>
+    </div>
+    <div class="voltas" id="voltas"></div>
+  </section>
+
+  <section class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap">
+      <h2>Histórico do menor preço</h2>
+      <span class="note">Total ida e volta para 3 passageiros, com taxas</span>
+    </div>
+    <svg class="chart" id="chart" role="img" aria-label="Gráfico do histórico de preços por data de volta"></svg>
+    <div class="legend" id="legend"></div>
+  </section>
+
+  <section class="panel">
+    <h2 style="margin-bottom:10px">Todas as checagens</h2>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Quando</th><th>Volta</th><th>Total família</th><th>Só direto</th><th>Companhia</th><th>Voo de ida</th><th>Escalas</th><th>Fonte</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="empty" id="empty" hidden>Nenhuma checagem gravada ainda. A primeira aparece aqui assim que a busca automática rodar.</div>
+  </section>
+
+  <section>
+    <h2 style="margin-bottom:12px">Pesquisar agora</h2>
+    <div class="links">
+      <a class="lk" target="_blank" rel="noopener" href="https://www.google.com/travel/flights?q=Flights%20to%20REC%20from%20MAO%20on%202027-08-28%20through%202027-09-08&hl=pt-BR&curr=BRL"><b>Google Voos</b><span>Datas já preenchidas. Troque para 2 adultos + 1 criança e ative "Monitorar preços".</span></a>
+      <a class="lk" target="_blank" rel="noopener" href="https://www.decolar.com/shop/flights/results/roundtrip/MAO/REC/2027-08-28/2027-09-08/2/1/0"><b>Decolar</b><span>Busca pronta com 2 adultos e 1 criança.</span></a>
+      <a class="lk" target="_blank" rel="noopener" href="https://www.skyscanner.com.br/transporte/passagens-aereas/mao/rec/270828/270908/?adultsv2=2&cabinclass=economy&rtn=1"><b>Skyscanner</b><span>Compara agências. Adicione a criança com a idade dela.</span></a>
+      <a class="lk" target="_blank" rel="noopener" href="https://www.kayak.com.br/flights/MAO-REC/2027-08-28/2027-09-08/2adults?sort=price_a"><b>Kayak</b><span>Ordenado pelo menor preço. Adicione a criança.</span></a>
+      <a class="lk" target="_blank" rel="noopener" href="https://www.voeazul.com.br/"><b>Azul</b><span>Única com voo direto MAO–REC (sai 02:35 da madrugada).</span></a>
+      <a class="lk" target="_blank" rel="noopener" href="https://www.latamairlines.com/br/pt/oferta-voos?origin=MAO&destination=REC&outbound=2027-08-28T15%3A00%3A00.000Z&inbound=2027-09-08T15%3A00%3A00.000Z&adt=2&chd=1&inf=0&trip=RT&cabin=Economy&redemption=false&sort=RECOMMENDED"><b>LATAM</b><span>Busca pronta: 28/08 a 08/09, 2 adultos + 1 criança.</span></a>
+      <a class="lk" target="_blank" rel="noopener" href="https://www.voegol.com.br/"><b>GOL</b><span>Conexão em Brasília. Vale olhar em promoções.</span></a>
+      <a class="lk" target="_blank" rel="noopener" href="https://www.maxmilhas.com.br/"><b>MaxMilhas</b><span>Passagens emitidas com milhas, às vezes bem abaixo da tarifa.</span></a>
+    </div>
+  </section>
+
+  <section>
+    <h2 style="margin-bottom:12px">Como pagar menos nessa rota</h2>
+    <div class="tips">
+      <div class="tip"><b>O voo da madrugada é o mais barato</b>A Azul direta sai de Manaus às 02:35 e chega em Recife às 07:30. É a opção mais barata e a mais curta (3h55).</div>
+      <div class="tip"><b>Compra boa: abril a maio de 2027</b>O Kayak mostra que quem compra com 21 semanas ou mais de antecedência paga cerca de 52% menos. Para 28/08, isso é antes de ~10 de abril de 2027.</div>
+      <div class="tip"><b>Criança paga quase igual</b>Em voo nacional, criança de 2 a 11 anos costuma pagar perto do valor de adulto. Conte 3 passagens cheias.</div>
+      <div class="tip"><b>Volta numa quarta ajuda</b>Voltar em dia de semana costuma sair mais barato que domingo. Se der para mudar 1 dia, vale testar 27/08 ou 29/08 na ida.</div>
+      <div class="tip"><b>Fique de olho em milhas</b>Azul Fidelidade cobra a partir de ~22 mil pontos por trecho nessa rota. Em promoção de transferência, pode sair mais barato que em dinheiro.</div>
+      <div class="tip"><b>Bagagem não está incluída</b>Os preços aqui são da tarifa básica. Se for despachar mala, some a taxa antes de comparar.</div>
+    </div>
+  </section>
+
+  <p class="note">Os preços vêm de buscas automáticas no Google Voos, várias vezes ao dia. Confirme sempre o valor final no site antes de comprar.</p>
+</main>
+
+<script>
+(function(){
+  const fmt = n => (n==null||isNaN(n)) ? "—" : n.toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});
+  const $ = id => document.getElementById(id);
+  const trip = new Date("2027-08-28T00:00:00-04:00");
+  const days = Math.ceil((trip - new Date())/864e5);
+  $("countdown").textContent = days > 0 ? days + " dias para a viagem" : "Boa viagem!";
+
+  let rows = [], alvo = null, canEdit = false;
+  const VOLTAS = [
+    {k:"2027-09-08", lbl:"Qua 08/09", short:"08/09", color:"--accent"},
+    {k:"2027-09-09", lbl:"Qui 09/09", short:"09/09", color:"--sun"},
+    {k:"2027-09-10", lbl:"Sex 10/09", short:"10/09", color:"--good"},
+    {k:"2027-09-11", lbl:"Sáb 11/09", short:"11/09", color:"--bad"}
+  ];
+  const vOf = r => r.volta || "2027-09-08";
+  const vLbl = k => (VOLTAS.find(v=>v.k===k)||{short:k}).short;
+
+  // links de compra já com ida 28/08, a volta escolhida e 2 adultos + 1 criança
+  const buyLinks = (volta, cia) => {
+    const gf = {t:"Google Voos", u:"https://www.google.com/travel/flights?q=" + encodeURIComponent("Flights to REC from MAO on 2027-08-28 through " + volta) + "&hl=pt-BR&curr=BRL"};
+    const latam = {t:"Comprar na LATAM", u:"https://www.latamairlines.com/br/pt/oferta-voos?origin=MAO&destination=REC&outbound=2027-08-28T15%3A00%3A00.000Z&inbound=" + volta + "T15%3A00%3A00.000Z&adt=2&chd=1&inf=0&trip=RT&cabin=Economy&redemption=false&sort=RECOMMENDED"};
+    const dec = {t:"Decolar", u:"https://www.decolar.com/shop/flights/results/roundtrip/MAO/REC/2027-08-28/" + volta + "/2/1/0"};
+    const azul = {t:"Site da Azul", u:"https://www.voeazul.com.br/"};
+    const c = String(cia||"").toLowerCase();
+    if (c.includes("latam")) return [Object.assign({main:true}, latam), gf, dec];
+    if (c.includes("azul")) return [Object.assign({main:true}, gf, {t:"Comprar (Google Voos → Azul)"}), azul, dec];
+    if (c.includes("gol")) return [Object.assign({main:true}, gf, {t:"Comprar (Google Voos → GOL)"}), {t:"Site da GOL", u:"https://www.voegol.com.br/"}, dec];
+    return [Object.assign({main:true}, gf, {t:"Comprar (Google Voos)"}), latam, dec];
+  };
+  const putLinks = (box, links) => {
+    links.forEach(l=>{ const a=document.createElement("a"); a.href=l.u; a.target="_blank"; a.rel="noopener"; a.textContent=l.t; if(l.main) a.className="main"; box.appendChild(a); });
+  };
+
+  function fmtDate(iso){
+    const d = new Date(iso);
+    if (isNaN(d)) return "—";
+    return d.toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+  }
+  const byTs = (a,b)=> String(a.ts).localeCompare(String(b.ts));
+
+  function render(){
+    const list = rows.slice().filter(r=>!isNaN(Number(r.total))).sort(byTs);
+    const tb = $("rows"); tb.textContent = "";
+    $("empty").hidden = list.length > 0;
+    renderVoltas(list);
+    if (!list.length){
+      $("cur").textContent = "—"; $("curInfo").textContent = "Aguardando a primeira checagem automática.";
+      drawChart([]); renderAlvo(null); return;
+    }
+    // última checagem de cada data de volta
+    const latest = {};
+    list.forEach(r=>{ latest[vOf(r)] = r; });
+    const best = Object.values(latest).sort((a,b)=>Number(a.total)-Number(b.total))[0];
+    const totals = list.map(r=>Number(r.total));
+    const min = Math.min(...totals), max = Math.max(...totals);
+    $("cur").textContent = fmt(Number(best.total));
+    $("curInfo").textContent = ["Volta " + vLbl(vOf(best)), best.cia, best.ida ? "ida " + best.ida : "", best.escalas].filter(Boolean).join(" · ");
+    $("min").textContent = fmt(min); $("max").textContent = fmt(max);
+    $("pp").textContent = fmt(Number(best.total)/3);
+    $("cnt").textContent = String(list.length);
+    const t = $("trend"); t.textContent = "";
+    const same = list.filter(r=>vOf(r)===vOf(best));
+    const prev = same[same.length-2];
+    const p = document.createElement("span");
+    if (prev){
+      const diff = Number(best.total) - Number(prev.total);
+      if (diff < 0){ p.className="pill good"; p.textContent = "▼ caiu " + fmt(-diff) + " nessa data"; }
+      else if (diff > 0){ p.className="pill bad"; p.textContent = "▲ subiu " + fmt(diff) + " nessa data"; }
+      else { p.className="pill flat"; p.textContent = "Sem mudança nessa data"; }
+    } else { p.className="pill flat"; p.textContent = "Melhor entre as 4 datas de volta"; }
+    t.appendChild(p);
+    const hb = $("heroBuy"); hb.textContent = "";
+    putLinks(hb, buyLinks(vOf(best), best.cia).slice(0,2));
+    if (Number(best.total) === min && list.length > 1){
+      const r = document.createElement("span"); r.className="pill good"; r.style.marginLeft="6px"; r.textContent="Menor preço já visto"; t.appendChild(r);
+    }
+    list.slice().reverse().forEach(r=>{
+      const tr = document.createElement("tr");
+      if (Number(r.total) === min) tr.className = "best";
+      const cells = [fmtDate(r.ts), vLbl(vOf(r)), fmt(Number(r.total)), r.direto ? fmt(Number(r.direto)) : "—", r.cia||"—", r.ida||"—", r.escalas||"—", r.fonte||"—"];
+      cells.forEach((c,i)=>{ const td=document.createElement("td"); if(i<4) td.className="num"; td.textContent=c; tr.appendChild(td); });
+      tb.appendChild(tr);
+    });
+    drawChart(list);
+    renderAlvo(Number(best.total));
+  }
+
+  function renderVoltas(list){
+    const box = $("voltas"); box.textContent = "";
+    const latest = {};
+    list.forEach(r=>{ latest[vOf(r)] = r; });
+    const base = latest["2027-09-08"] ? Number(latest["2027-09-08"].total) : null;
+    const vals = VOLTAS.map(v=>latest[v.k] ? Number(latest[v.k].total) : Infinity);
+    const minV = Math.min(...vals);
+    VOLTAS.forEach(v=>{
+      const r = latest[v.k];
+      const c = document.createElement("div"); c.className = "vc";
+      const d = document.createElement("div"); d.className = "d"; d.textContent = v.lbl;
+      if (r && Number(r.total) === minV){ c.classList.add("win"); const pl=document.createElement("span"); pl.className="pill good"; pl.textContent="Mais barato"; d.appendChild(pl); }
+      else if (v.k==="2027-09-08"){ const pl=document.createElement("span"); pl.className="pill flat"; pl.textContent="Sua data"; d.appendChild(pl); }
+      c.appendChild(d);
+      const pr = document.createElement("div"); pr.className = "p"; pr.textContent = r ? fmt(Number(r.total)) : "—"; c.appendChild(pr);
+      const info = document.createElement("div"); info.className = "note";
+      info.textContent = r ? [r.cia, r.escalas].filter(Boolean).join(" · ") : "Ainda sem checagem";
+      c.appendChild(info);
+      if (r && base != null && v.k !== "2027-09-08"){
+        const diff = Number(r.total) - base;
+        const s = document.createElement("span");
+        s.className = "pill " + (diff < 0 ? "good" : diff > 0 ? "bad" : "flat");
+        s.textContent = diff < 0 ? "economiza " + fmt(-diff) + " vs dia 8" : diff > 0 ? fmt(diff) + " a mais que dia 8" : "igual ao dia 8";
+        c.appendChild(s);
+      }
+      if (r && r.direto){
+        const dr = document.createElement("div"); dr.className = "row2";
+        const a = document.createElement("span"); a.textContent = "Só voo direto";
+        const b = document.createElement("b"); b.textContent = fmt(Number(r.direto));
+        dr.appendChild(a); dr.appendChild(b); c.appendChild(dr);
+      }
+      const bx = document.createElement("div"); bx.className = "buy";
+      putLinks(bx, buyLinks(v.k, r ? r.cia : ""));
+      if (r && r.direto && !String(r.cia||"").toLowerCase().includes("azul")){
+        const a=document.createElement("a"); a.href="https://www.google.com/travel/flights?q=" + encodeURIComponent("Nonstop flights to REC from MAO on 2027-08-28 through " + v.k) + "&hl=pt-BR&curr=BRL"; a.target="_blank"; a.rel="noopener"; a.textContent="Comprar o direto (Azul)"; bx.appendChild(a);
+      }
+      c.appendChild(bx);
+      box.appendChild(c);
+    });
+  }
+
+  // foco só em voo direto: usa o preço "direto" de cada checagem
+  function soDireto(r){
+    const esc = String(r.escalas||"").toLowerCase();
+    const d = r.direto != null ? Number(r.direto) : (esc === "direto" ? Number(r.total) : NaN);
+    if (!(d > 0)) return null;
+    const mesmo = esc === "direto" && Number(r.total) === d;
+    return Object.assign({}, r, {total:d, escalas:"Direto", cia: mesmo ? r.cia : "Azul", ida: mesmo ? r.ida : (r.idaDireto || "02:35 → 07:30")});
+  }
+
+  // previsão: tendência linear do menor preço por checagem nos últimos 14 dias
+  function renderPrev(){
+    const byRound = {};
+    rows.forEach(r=>{ const k=String(r.ts); const v=Number(r.total); if(!(k in byRound) || v<byRound[k]) byRound[k]=v; });
+    const pts = Object.keys(byRound).map(k=>({t:new Date(k).getTime(), v:byRound[k]})).filter(p=>!isNaN(p.t)).sort((a,b)=>a.t-b.t);
+    const pill = $("prevPill"); pill.textContent = "";
+    const hoje = Date.now(), prazo = new Date("2027-04-10T23:59:00-04:00").getTime();
+    const faltam = Math.ceil((prazo-hoje)/864e5);
+    $("prazoInfo").textContent = faltam > 0 ? "faltam " + faltam + " dias · 21 semanas antes da viagem" : "Prazo passou: compre logo";
+    if (!pts.length) return;
+    const lastT = pts[pts.length-1].t;
+    const win = pts.filter(p=>p.t >= lastT - 14*864e5);
+    const spanDias = (lastT - win[0].t)/864e5;
+    if (win.length < 4 || spanDias < 2){
+      $("prevTxt").textContent = "Ainda são poucas checagens para prever (precisa de uns 3 dias de histórico). Por enquanto, siga o alvo e o prazo de compra.";
+      return;
+    }
+    const n = win.length, xs = win.map(p=>(p.t-lastT)/864e5), ys = win.map(p=>p.v);
+    const mx = xs.reduce((a,b)=>a+b,0)/n, my = ys.reduce((a,b)=>a+b,0)/n;
+    let num=0, den=0; for(let i=0;i<n;i++){ num += (xs[i]-mx)*(ys[i]-my); den += (xs[i]-mx)*(xs[i]-mx); }
+    const slope = den ? num/den : 0;            // R$ por dia
+    const atual = ys[n-1];
+    const p7 = Math.round(atual + slope*7);
+    const semana = slope*7, pct = semana/atual*100;
+    $("prevSlope").textContent = (semana>=0?"+":"−") + fmt(Math.abs(semana)) + " por semana";
+    $("prevSlopeInfo").textContent = n + " checagens em " + Math.round(spanDias) + " dias";
+    $("prev7").textContent = fmt(p7);
+    const s = document.createElement("span");
+    let txt;
+    if (pct <= -2){ s.className="pill good"; s.textContent="Tendência de queda";
+      const dias = alvo && atual > alvo && slope < 0 ? Math.ceil((atual-alvo)/(-slope)) : null;
+      txt = "O preço do voo direto vem caindo. " + (dias && dias < 120 ? "Se o ritmo continuar, chega ao alvo de " + fmt(alvo) + " em cerca de " + dias + " dias. " : "") + "Vale esperar mais um pouco, de olho no prazo de compra.";
+    } else if (pct >= 2){ s.className="pill bad"; s.textContent="Tendência de alta";
+      txt = "O preço do voo direto vem subindo. Se o valor atual estiver aceitável para vocês, considere comprar antes que suba mais. Você recebe aviso por e-mail quando a alta se confirmar.";
+    } else { s.className="pill flat"; s.textContent="Estável";
+      txt = "O preço do voo direto está estável. Sem pressa por enquanto; acompanhe até o prazo de compra.";
+    }
+    pill.appendChild(s);
+    $("prevTxt").textContent = txt + " Previsão feita só com o histórico deste radar; promoções relâmpago não dá para prever.";
+  }
+
+  let idaRows = [];
+  const IDA = {lo:500, hi:1600, nMin:750, nMax:1300, alertDir:720, alertAny:640};
+  function renderIda(){
+    const list = idaRows.slice().filter(r=>Number(r.direto) > 0).sort(byTs);
+    if (!list.length) return;
+    const last = list[list.length-1];
+    const menor = Number(last.direto);
+    const prev = list.slice(-15, -1).map(r=>Number(r.direto));
+    const avg = prev.length ? prev.reduce((a,b)=>a+b,0)/prev.length : null;
+    $("idaDir").textContent = fmt(menor);
+    $("idaDirInfo").textContent = (last.diretoInfo || "Azul, voo direto") + " · " + fmtDate(last.ts);
+    $("idaFam").textContent = fmt(menor*3);
+    $("idaMin").textContent = avg ? fmt(avg) : "—";
+    $("idaMinInfo").textContent = avg ? "média de " + prev.length + " checagens anteriores" : "Precisa de mais checagens";
+    const m = $("idaMark");
+    m.style.display = "block";
+    m.style.left = Math.max(0, Math.min(100, (menor-IDA.lo)/(IDA.hi-IDA.lo)*100)) + "%";
+    const low = menor < IDA.alertDir || String(last.indicador||"").toLowerCase().startsWith("baix") || (avg && menor <= avg*0.85);
+    const p = document.createElement("span");
+    if (low){ p.className="pill good"; p.textContent="Abaixo do normal: bom momento"; }
+    else if (menor > IDA.nMax){ p.className="pill bad"; p.textContent="Acima do normal"; }
+    else { p.className="pill flat"; p.textContent = menor < IDA.nMin ? "Parte de baixo do normal" : "Dentro do normal"; }
+    const box = $("idaPill"); box.textContent=""; box.appendChild(p);
+  }
+
+  function renderAlvo(cur){
+    $("alvoV").textContent = alvo ? fmt(alvo) : "—";
+    const m = $("meter");
+    if (alvo && cur){
+      const pct = Math.max(4, Math.min(100, (alvo/cur)*100));
+      m.style.width = pct + "%";
+      $("alvoNote").textContent = cur <= alvo
+        ? "A melhor opção já está no alvo ou abaixo. Hora de comprar."
+        : "Faltam " + fmt(cur - alvo) + " para chegar ao alvo. Você recebe alerta no celular quando chegar lá, quando bater um novo recorde de baixa ou quando outra data de volta ficar mais barata que o dia 8.";
+    }
+  }
+
+  function drawChart(list){
+    const svg = $("chart"); svg.textContent = "";
+    const leg = $("legend"); leg.textContent = "";
+    const W = svg.clientWidth || 800, H = 220, padL = 64, padR = 16, padT = 14, padB = 28;
+    svg.setAttribute("viewBox", "0 0 "+W+" "+H);
+    const NS = "http://www.w3.org/2000/svg";
+    const el = (n,a)=>{ const e=document.createElementNS(NS,n); for(const k in a) e.setAttribute(k,a[k]); svg.appendChild(e); return e; };
+    if (list.length < 1){
+      const t = el("text",{x:W/2,y:H/2,"text-anchor":"middle"}); t.textContent = "O gráfico aparece depois das primeiras checagens"; return;
+    }
+    const css = getComputedStyle(document.documentElement);
+    const c = k => css.getPropertyValue(k).trim();
+    const vals = list.map(r=>Number(r.total));
+    let lo = Math.min(...vals), hi = Math.max(...vals);
+    if (alvo){ lo = Math.min(lo, alvo); hi = Math.max(hi, alvo); }
+    const span = Math.max(hi-lo, 200); lo = Math.floor((lo - span*0.15)/100)*100; hi = Math.ceil((hi + span*0.15)/100)*100;
+    // eixo X por dia da checagem (rodadas)
+    const days = [...new Set(list.map(r=>String(r.ts).slice(0,16)))].sort();
+    const xi = ts => days.indexOf(String(ts).slice(0,16));
+    const x = i => days.length===1 ? (padL + (W-padL-padR)/2) : padL + i*(W-padL-padR)/(days.length-1);
+    const y = v => padT + (hi - v)*(H-padT-padB)/(hi-lo);
+    for (let k=0;k<=4;k++){
+      const v = lo + (hi-lo)*k/4, yy = y(v);
+      el("line",{x1:padL,x2:W-padR,y1:yy,y2:yy,stroke:c("--line"),"stroke-width":1});
+      const t = el("text",{x:padL-8,y:yy+4,"text-anchor":"end"}); t.textContent = "R$ " + Math.round(v).toLocaleString("pt-BR");
+    }
+    if (alvo){
+      el("line",{x1:padL,x2:W-padR,y1:y(alvo),y2:y(alvo),stroke:c("--muted"),"stroke-width":1.5,"stroke-dasharray":"6 5"});
+      const t = el("text",{x:W-padR,y:y(alvo)-6,"text-anchor":"end"}); t.textContent = "alvo";
+    }
+    VOLTAS.forEach(v=>{
+      const s = list.filter(r=>vOf(r)===v.k);
+      if (!s.length) return;
+      const col = c(v.color);
+      if (s.length > 1) el("polyline",{points:s.map(r=>x(xi(r.ts))+","+y(Number(r.total))).join(" "),fill:"none",stroke:col,"stroke-width":2.5,"stroke-linejoin":"round"});
+      const l = s[s.length-1];
+      el("circle",{cx:x(xi(l.ts)),cy:y(Number(l.total)),r:5,fill:col,stroke:c("--surface"),"stroke-width":2});
+      const li = document.createElement("span"); const i = document.createElement("i"); i.style.background = col; li.appendChild(i);
+      li.appendChild(document.createTextNode("Volta " + v.short)); leg.appendChild(li);
+    });
+    const step = Math.max(1, Math.ceil(days.length/6));
+    days.forEach((d,i)=>{ if (i%step===0 || i===days.length-1){ const dt=new Date(d); const t=el("text",{x:x(i),y:H-8,"text-anchor":"middle"}); t.textContent = isNaN(dt)?"":dt.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"}); }});
+  }
+
+  window.addEventListener("resize", ()=>render());
+  render();
+
+  (async ()=>{
+    try {
+      const r = await fetch("data.json?v=" + Date.now(), {cache:"no-store"});
+      const d = await r.json();
+      alvo = Number(d.alvo) || 4000;
+      rows = (d.precos||[]).map(soDireto).filter(Boolean);
+      idaRows = d.ida || [];
+      render(); renderPrev(); renderIda();
+    } catch(e){ $("curInfo").textContent = "Não foi possível carregar os preços agora. Recarregue a página."; }
+  })();
+})();
+</script>
+
+</body>
+</html>
