@@ -2264,6 +2264,54 @@
 "escalas": "Direto",
 "indicador": "",
 "fonte": "Google Voos"
+},
+{
+"ts": "2026-12-15T03:05:00-04:00",
+"volta": "2027-09-08",
+"total": 6591,
+"direto": 6591,
+"adulto": 2197,
+"cia": "Azul",
+"ida": "02:35 → 07:30",
+"escalas": "Direto",
+"indicador": "",
+"fonte": "Google Voos"
+},
+{
+"ts": "2026-12-15T03:05:00-04:00",
+"volta": "2027-09-09",
+"total": 4905,
+"direto": 4905,
+"adulto": 1635,
+"cia": "Azul",
+"ida": "02:35 → 07:30",
+"escalas": "Direto",
+"indicador": "",
+"fonte": "Google Voos"
+},
+{
+"ts": "2026-12-15T03:05:00-04:00",
+"volta": "2027-09-10",
+"total": 5551,
+"direto": 5551,
+"adulto": 1850,
+"cia": "Azul",
+"ida": "02:35 → 07:30",
+"escalas": "Direto",
+"indicador": "",
+"fonte": "Google Voos"
+},
+{
+"ts": "2026-12-15T03:05:00-04:00",
+"volta": "2027-09-11",
+"total": 5551,
+"direto": 5551,
+"adulto": 1850,
+"cia": "Azul",
+"ida": "02:35 → 07:30",
+"escalas": "Direto",
+"indicador": "",
+"fonte": "Google Voos"
 }
 ],
 "ida": [
@@ -2683,6 +2731,16 @@
 },
 {
 "ts": "2026-12-14T19:58:00-04:00",
+"menor": 815,
+"direto": 815,
+"diretoInfo": "Azul, 02:35 → 07:30",
+"cia": "Azul",
+"escalas": "Direto",
+"indicador": "",
+"fonte": "Google Voos"
+},
+{
+"ts": "2026-12-15T03:05:00-04:00",
 "menor": 815,
 "direto": 815,
 "diretoInfo": "Azul, 02:35 → 07:30",
